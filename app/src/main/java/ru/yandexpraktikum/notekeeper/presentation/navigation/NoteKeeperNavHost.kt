@@ -14,11 +14,11 @@ import ru.yandexpraktikum.add_note.presentation.AddNoteScreen
 import ru.yandexpraktikum.add_note.presentation.AddNoteViewModel
 import ru.yandexpraktikum.all_notes.presentation.AllNotesScreen
 import ru.yandexpraktikum.all_notes.presentation.AllNotesViewModel
-import ru.yandexpraktikum.notekeeper.di.AppContainer
+import ru.yandexpraktikum.notekeeper.di.ApplicationComponent
 
 @Composable
 fun NoteKeeperNavHost(
-    appContainer: AppContainer,
+    applicationComponent: ApplicationComponent,
     navController: NavHostController
 ) {
     NavHost(
@@ -26,38 +26,36 @@ fun NoteKeeperNavHost(
         startDestination = Screen.AllNotes.route
     ) {
         composable(route = Screen.AllNotes.route) {
-            var allNotesContainer by remember { mutableStateOf<Any?>(null) }
+            var allNotesSubcomponent by remember { mutableStateOf<Any?>(null) }
             DisposableEffect(Unit) {
-                allNotesContainer = appContainer.getAllNotesContainer()
+                allNotesSubcomponent = applicationComponent.allNotesSubcomponent().create()
                 onDispose {
-                    appContainer.releaseAllNotesContainer()
-                    allNotesContainer = null
+                    allNotesSubcomponent = null
                 }
             }
-            val vm: AllNotesViewModel = viewModel(
-                factory = appContainer.getAllNotesContainer()?.getAllNotesViewModelFactory()
+            val viewModel: AllNotesViewModel = viewModel(
+                factory = applicationComponent.allNotesSubcomponent().create().allNotesViewModelFactory()
             )
             AllNotesScreen(
-                viewModel = vm,
+                viewModel = viewModel,
                 onAddNoteClick = {
                     navController.navigate(Screen.AddNote.route)
                 }
             )
         }
         composable(route = Screen.AddNote.route) {
-            var addNoteContainer by remember { mutableStateOf<Any?>(null) }
+            var addNoteSubcomponent by remember { mutableStateOf<Any?>(null) }
             DisposableEffect(Unit) {
-                addNoteContainer = appContainer.getAddNoteContainer()
+                addNoteSubcomponent = applicationComponent.addNoteSubcomponent().create()
                 onDispose {
-                    appContainer.releaseAddNoteContainer()
-                    addNoteContainer = null
+                    addNoteSubcomponent = null
                 }
             }
-            val vm: AddNoteViewModel = viewModel(
-                factory = appContainer.getAddNoteContainer()?.getAddNoteViewModelFactory()
+            val viewModel: AddNoteViewModel = viewModel(
+                factory = applicationComponent.addNoteSubcomponent().create().addNoteViewModelFactory()
             )
             AddNoteScreen(
-                viewModel = vm,
+                viewModel = viewModel,
                 onBackClick = {
                     navController.popBackStack()
                 }
